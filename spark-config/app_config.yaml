@@ -1,0 +1,17 @@
+project_name: "ClickClack Github Log Analysis"
+environment: "local"
+
+paths:
+  # Inputs
+  raw_data: "../data/raw"
+  sample_data: "../data/sample"
+  
+  # Outputs (Medallion)
+  bronze: "../output/bronze"
+  silver: "../output/silver"
+  gold: "../output/gold"
+  figures: "../output/figures"
+
+spark_settings:
+  app_name: "ClickClack_ETL"
+  master: "spark://spark-master:7077" # Points to the Docker compose master node

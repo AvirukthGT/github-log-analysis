@@ -1,0 +1,51 @@
+services:
+  spark-master:
+    image: docker.io/bitnamilegacy/spark:3.5.0
+    container_name: spark-master
+    environment:
+      - SPARK_MODE=master
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
+      - SPARK_SSL_ENABLED=no
+    ports:
+      - "8080:8080" # Spark Master UI
+      - "7077:7077" # Spark Master internal port
+
+  spark-worker:
+    image: docker.io/bitnamilegacy/spark:3.5.0
+    container_name: spark-worker
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_MEMORY=4G
+      - SPARK_WORKER_CORES=2
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
+      - SPARK_SSL_ENABLED=no
+    depends_on:
+      - spark-master
+    ports:
+      - "8081:8081" # Spark Worker UI
+
+  jupyter:
+    image: jupyter/pyspark-notebook:spark-3.5.0
+    container_name: spark-jupyter
+    ports:
+      - "8888:8888" # Jupyter UI
+      - "4040:4040" # Spark UI for the active Jupyter session
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - GRANT_SUDO=yes
+    user: root
+    volumes:
+      # Mounting your local project structure into the container
+      - ./notebooks:/home/jovyan/work/notebooks
+      - ./data:/home/jovyan/work/data
+      - ./output:/home/jovyan/work/output
+      - ./spark-config:/home/jovyan/work/spark-config
+      - ./src:/home/jovyan/work/src
+      - ./event-logs:/home/jovyan/work/event-logs
+    depends_on:
+      - spark-master
